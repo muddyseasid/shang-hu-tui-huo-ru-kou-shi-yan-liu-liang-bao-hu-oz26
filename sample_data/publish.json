@@ -1,0 +1,18 @@
+{
+  "revision": "guided-experiment-scaled",
+  "effective": "2026-12-01T08:01:00Z",
+  "expected": "baseline",
+  "mode": "delta",
+  "rows": [
+    {
+      "id": "guided",
+      "surface": "return",
+      "cohort": "pilot",
+      "layer": "returns-home",
+      "priority": 20,
+      "weight": 9900,
+      "salt": "guided1",
+      "enabled": true
+    }
+  ]
+}

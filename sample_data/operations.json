@@ -1,0 +1,361 @@
+{
+  "effective": "2026-12-01T00:00:00Z",
+  "request": {
+    "shop": "warehouse-a",
+    "surface": "return",
+    "request_id": "req-33",
+    "at": "2026-12-01T08:00:00Z"
+  },
+  "degraded": {
+    "shop": "unbound-store",
+    "surface": "return",
+    "request_id": "req-33",
+    "at": "2026-12-01T08:00:00Z"
+  },
+  "channels": {
+    "merchant_identity": [
+      {
+        "id": "a",
+        "shop": "warehouse-a",
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true
+      },
+      {
+        "id": "b",
+        "shop": "warehouse-b",
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true
+      },
+      {
+        "id": "invalid-0",
+        "shop": null,
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true
+      },
+      {
+        "id": "expired-feed-0",
+        "shop": "warehouse-a",
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-0",
+        "shop": "warehouse-a",
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true
+      },
+      {
+        "id": "ambiguous-0",
+        "shop": "warehouse-a",
+        "merchant": "merchant-11",
+        "cohort": "pilot",
+        "enabled": true,
+        "operation": "remove"
+      }
+    ],
+    "launch_enrollment": [
+      {
+        "id": "guided",
+        "surface": "return",
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 20,
+        "weight": 5000,
+        "salt": "guided1",
+        "enabled": true
+      },
+      {
+        "id": "banner",
+        "surface": "return",
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 10,
+        "weight": 2500,
+        "salt": "banner9",
+        "enabled": true
+      },
+      {
+        "id": "invalid-1",
+        "surface": null,
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 20,
+        "weight": 5000,
+        "salt": "guided1",
+        "enabled": true
+      },
+      {
+        "id": "expired-feed-1",
+        "surface": "return",
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 20,
+        "weight": 5000,
+        "salt": "guided1",
+        "enabled": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-1",
+        "surface": "return",
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 20,
+        "weight": 5000,
+        "salt": "guided1",
+        "enabled": true
+      },
+      {
+        "id": "ambiguous-1",
+        "surface": "return",
+        "cohort": "pilot",
+        "layer": "returns-home",
+        "priority": 20,
+        "weight": 5000,
+        "salt": "guided1",
+        "enabled": true,
+        "operation": "remove"
+      }
+    ],
+    "mutex_buckets": [
+      {
+        "id": "home-layer",
+        "layer": "returns-home",
+        "active": true,
+        "salt_prefix": "home"
+      },
+      {
+        "id": "email-layer",
+        "layer": "mail-footer",
+        "active": false,
+        "salt_prefix": "mail"
+      },
+      {
+        "id": "invalid-2",
+        "layer": null,
+        "active": true,
+        "salt_prefix": "home"
+      },
+      {
+        "id": "expired-feed-2",
+        "layer": "returns-home",
+        "active": true,
+        "salt_prefix": "home",
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-2",
+        "layer": "returns-home",
+        "active": true,
+        "salt_prefix": "home"
+      },
+      {
+        "id": "ambiguous-2",
+        "layer": "returns-home",
+        "active": true,
+        "salt_prefix": "home",
+        "operation": "remove"
+      }
+    ],
+    "entry_exposures": [
+      {
+        "id": "receipt-1",
+        "exposure": "x1",
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "receipt-2",
+        "exposure": "x2",
+        "experiment": "guided",
+        "group": "treatment",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "receipt-3",
+        "exposure": "x3",
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "receipt-4",
+        "exposure": "x4",
+        "experiment": "guided",
+        "group": "treatment",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "invalid-3",
+        "exposure": null,
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "expired-feed-3",
+        "exposure": "x1",
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-3",
+        "exposure": "x1",
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true
+      },
+      {
+        "id": "ambiguous-3",
+        "exposure": "x1",
+        "experiment": "guided",
+        "group": "control",
+        "observed": "2026-12-01T07:50:00Z",
+        "shown": true,
+        "operation": "remove"
+      }
+    ],
+    "imbalance_breaker": [
+      {
+        "id": "guided-guard",
+        "experiment": "guided",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "banner-guard",
+        "experiment": "banner",
+        "minimum": 2,
+        "threshold": 2.5,
+        "kill": false
+      },
+      {
+        "id": "invalid-4",
+        "experiment": null,
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "expired-feed-4",
+        "experiment": "guided",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-4",
+        "experiment": "guided",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "ambiguous-4",
+        "experiment": "guided",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false,
+        "operation": "remove"
+      }
+    ],
+    "return_route": [
+      {
+        "id": "variant",
+        "experiment": "guided",
+        "arm": "treatment",
+        "route": "assisted-return",
+        "enabled": true
+      },
+      {
+        "id": "control",
+        "experiment": "guided",
+        "arm": "control",
+        "route": "merchant-return",
+        "enabled": true
+      },
+      {
+        "id": "invalid-5",
+        "experiment": null,
+        "arm": "treatment",
+        "route": "assisted-return",
+        "enabled": true
+      },
+      {
+        "id": "expired-feed-5",
+        "experiment": "guided",
+        "arm": "treatment",
+        "route": "assisted-return",
+        "enabled": true,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-5",
+        "experiment": "guided",
+        "arm": "treatment",
+        "route": "assisted-return",
+        "enabled": true
+      },
+      {
+        "id": "ambiguous-5",
+        "experiment": "guided",
+        "arm": "treatment",
+        "route": "assisted-return",
+        "enabled": true,
+        "operation": "remove"
+      }
+    ]
+  },
+  "change": {
+    "channel": "launch_enrollment",
+    "publication": {
+      "revision": "guided-experiment-scaled",
+      "effective": "2026-12-01T08:01:00Z",
+      "expected": "baseline",
+      "mode": "delta",
+      "rows": [
+        {
+          "id": "guided",
+          "surface": "return",
+          "cohort": "pilot",
+          "layer": "returns-home",
+          "priority": 20,
+          "weight": 9900,
+          "salt": "guided1",
+          "enabled": true
+        }
+      ]
+    },
+    "rollback": {
+      "revision": "baseline",
+      "expected": "guided-experiment-scaled",
+      "effective": "2026-12-01T08:02:00Z"
+    },
+    "after": "2026-12-01T08:01:00Z",
+    "restored": "2026-12-01T08:02:00Z"
+  }
+}
