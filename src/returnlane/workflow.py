@@ -10,6 +10,7 @@ from .launch_enrollment import service as launch_enrollment
 from .mutex_buckets import service as mutex_buckets
 from .entry_exposures import service as entry_exposures
 from .imbalance_breaker import service as imbalance_breaker
+from .health_rules import service as health_rules
 from .return_route import service as return_route
 
 TITLE = '商户退货入口实验流量保护'
@@ -19,6 +20,7 @@ CHANNELS = {
     'mutex_buckets': mutex_buckets,
     'entry_exposures': entry_exposures,
     'imbalance_breaker': imbalance_breaker,
+    'health_rules': health_rules,
     'return_route': return_route,
 }
 SAMPLE = Path(__file__).resolve().parents[2] / 'sample_data' / 'operations.json'

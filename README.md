@@ -29,4 +29,6 @@ API 规格在 `/openapi.json`，交互文档在 `/docs`。版本发布和撤销�
 
 `POST /api/channels/{channel}/browse` 可按当前有效版本、时间和字段检查来源记录。文本与布尔输入直接按字段名精确检索，数值和时间使用 `_minimum` 或 `_maximum`，列表用 `_has`。可配合 `limit`、`offset` 或上一页返回的 `next_after_id`。该接口面向维护者。
 
+`health_rules` 为同一实验保存总部（`headquarters`）和门店（`store`）两份健康规则。`policy=strict` 时任一规则触发即回落稳定入口；`policy=latest` 时只采用 `updated` 最新（并列总部优先）的规则，避免旧规则长期压住流量。触发的下一入口回到 `standard-return`，回执的 `health_evidence` 逐条保留规则依据与采用标记，发布、撤销或重启都不会改写已签发的回执。
+
 [字段与版本约定](docs/SPEC.md)

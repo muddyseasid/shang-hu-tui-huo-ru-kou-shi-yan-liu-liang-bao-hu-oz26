@@ -18,7 +18,7 @@ def active_entries(rows):
 
 
 def evaluate(rows, request, upstream, at):
-    guard = upstream['imbalance_breaker']
+    guard = upstream['health_rules']
     paths = active_entries(rows)
     reasons = dict(guard['reasons'])
     for group in guard['groups'].values():
@@ -26,7 +26,9 @@ def evaluate(rows, request, upstream, at):
         chosen = paths.get((experiment, arm))
         if experiment in guard['items'] and chosen:
             return outcome([chosen], reasons=reasons, experiment=experiment, arm=arm,
-                           entry=chosen, health=guard['health'])
+                           entry=chosen, health=guard['health'],
+                           health_evidence=guard['evidence'], adopted_rule=guard['adopted'])
         reasons[experiment] = guard['health'][experiment] if experiment not in guard['items'] else 'route_unpublished'
     return outcome(['standard-return'], reasons=reasons, experiment=None, entry='standard-return',
-                   health=guard['health'])
+                   health=guard['health'], health_evidence=guard['evidence'],
+                   adopted_rule=guard['adopted'])

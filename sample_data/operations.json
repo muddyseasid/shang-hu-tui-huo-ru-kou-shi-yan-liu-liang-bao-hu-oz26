@@ -282,6 +282,81 @@
         "operation": "remove"
       }
     ],
+    "health_rules": [
+      {
+        "id": "guided-health-hq",
+        "experiment": "guided",
+        "scope": "headquarters",
+        "policy": "strict",
+        "updated": "2026-11-30T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "guided-health-store",
+        "experiment": "guided",
+        "scope": "store",
+        "policy": "strict",
+        "updated": "2026-11-28T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "banner-health-hq",
+        "experiment": "banner",
+        "scope": "headquarters",
+        "policy": "latest",
+        "updated": "2026-11-29T00:00:00Z",
+        "minimum": 2,
+        "threshold": 2.5,
+        "kill": false
+      },
+      {
+        "id": "invalid-6",
+        "experiment": null,
+        "scope": "headquarters",
+        "policy": "strict",
+        "updated": "2026-11-30T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "expired-feed-6",
+        "experiment": "guided",
+        "scope": "headquarters",
+        "policy": "strict",
+        "updated": "2026-11-30T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false,
+        "starts": "2026-12-02T08:00:00Z",
+        "ends": "2026-12-01T08:00:00Z"
+      },
+      {
+        "id": "ambiguous-6",
+        "experiment": "guided",
+        "scope": "headquarters",
+        "policy": "strict",
+        "updated": "2026-11-30T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false
+      },
+      {
+        "id": "ambiguous-6",
+        "experiment": "guided",
+        "scope": "headquarters",
+        "policy": "strict",
+        "updated": "2026-11-30T00:00:00Z",
+        "minimum": 4,
+        "threshold": 1.8,
+        "kill": false,
+        "operation": "remove"
+      }
+    ],
     "return_route": [
       {
         "id": "variant",

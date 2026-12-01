@@ -26,9 +26,11 @@ def test_publication_propagates_and_rollback_recovers_after_reopen(tmp_path):
     affected = list(zip(before['trace'][starting:], after['trace'][starting:]))
     assert len(affected) >= 3
     assert all(a['fingerprint'] != b['fingerprint'] for a, b in affected)
-    for index in range(len(after['trace']) - 1):
-        upstream, downstream = after['trace'][index:index + 2]
-        assert downstream['depends_on'][upstream['channel']] == upstream['fingerprint']
+    for stage in after['trace']:
+        module = CHANNELS[stage['channel']]
+        for name in module.UPSTREAM:
+            upstream_step = next(step for step in after['trace'] if step['channel'] == name)
+            assert stage['depends_on'][name] == upstream_step['fingerprint']
     restarted.rollback(channel, case['rollback'])
     last = open_store(database).decide(dict(data['request'], at=case['restored']))
     assert last['result'] == before['result']
@@ -132,3 +134,72 @@ def test_concurrent_writers_publish_only_one_head(tmp_path):
         results = list(pool.map(publish, ('candidate-a', 'candidate-b')))
     assert results.count('conflict') == 1
     assert len(store.history(data['channel'])) == 2
+
+
+def test_health_rule_trigger_returns_next_entry_to_stable_and_keeps_receipt(tmp_path):
+    store = open_store(tmp_path / 'health.sqlite')
+    data = fixture()
+    baseline = store.decide(data['request'])
+    assert baseline['result']['entry'] == 'assisted-return'
+    assert baseline['result']['health'] == {'guided': 'healthy'}
+    assert baseline['result']['health_evidence']['guided']
+    fingerprint = digest(baseline)
+
+    envelope = {
+        'revision': 'guided-kill-published', 'effective': '2026-12-01T09:00:00Z',
+        'expected': 'baseline', 'mode': 'delta',
+        'rows': [{
+            'id': 'guided-health-hq', 'experiment': 'guided', 'scope': 'headquarters',
+            'policy': 'strict', 'updated': '2026-12-01T08:30:00Z',
+            'minimum': 4, 'threshold': 1.8, 'kill': True,
+        }],
+    }
+    store.publish('health_rules', envelope)
+    restarted = open_store(tmp_path / 'health.sqlite')
+    later = restarted.decide(dict(data['request'], at='2026-12-01T09:00:00Z'))
+    assert later['result']['entry'] == 'standard-return'
+    assert later['result']['experiment'] is None
+    assert later['result']['health'] == {'guided': 'administratively_paused'}
+    # 换规则不能改写已签发入口，回执按标识原样可查。
+    assert digest(restarted.receipt(baseline['receipt'])) == fingerprint
+    # 发布前的观察时刻仍得到与基线一致的裁决。
+    assert restarted.decide(data['request'])['result'] == baseline['result']
+
+
+def test_health_rule_rollback_restores_the_experimental_entry(tmp_path):
+    store = open_store(tmp_path / 'rollback.sqlite')
+    data = fixture()
+    envelope = {
+        'revision': 'guided-kill-published', 'effective': '2026-12-01T08:20:00Z',
+        'expected': 'baseline', 'mode': 'delta',
+        'rows': [{
+            'id': 'guided-health-hq', 'experiment': 'guided', 'scope': 'headquarters',
+            'policy': 'strict', 'updated': '2026-12-01T08:10:00Z',
+            'minimum': 4, 'threshold': 1.8, 'kill': True,
+        }],
+    }
+    store.publish('health_rules', envelope)
+    blocked = store.decide(dict(data['request'], at='2026-12-01T08:20:00Z'))
+    assert blocked['result']['entry'] == 'standard-return'
+    store.rollback('health_rules', {
+        'revision': 'baseline', 'expected': 'guided-kill-published',
+        'effective': '2026-12-01T08:40:00Z',
+    })
+    restored = open_store(tmp_path / 'rollback.sqlite').decide(
+        dict(data['request'], at='2026-12-01T08:40:00Z'))
+    assert restored['result']['entry'] == 'assisted-return'
+    assert restored['result']['health'] == {'guided': 'healthy'}
+
+
+def test_repeated_decisions_keep_the_same_verdict_and_keep_receipts(tmp_path):
+    store = open_store(tmp_path / 'idempotent.sqlite')
+    data = fixture()
+    first = store.decide(data['request'])
+    second = store.decide(data['request'])
+    # 业务裁决与逐阶段指纹完全一致，仅回执标识不同。
+    assert first['result'] == second['result']
+    assert first['trace'] == second['trace']
+    assert first['receipt'] != second['receipt']
+    # 两份回执都持久化且可按标识回查，互不覆盖。
+    assert store.receipt(first['receipt']) == first
+    assert store.receipt(second['receipt']) == second

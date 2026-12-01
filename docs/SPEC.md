@@ -21,10 +21,22 @@
 | `mutex_buckets` | `layer` text, `active` flag, `salt_prefix` text | 按层选择唯一实验之后，以账户和固定盐分到组；维护单独的层暂停配置。 |
 | `entry_exposures` | `exposure` text, `experiment` text, `group` text, `observed` instant, `shown` flag | 仅统计已展示、观察窗口内且组别一致的稳定曝光 ID。 |
 | `imbalance_breaker` | `experiment` text, `minimum` integer, `threshold` decimal, `kill` flag | 达到最小样本后以二项方差标准化偏差，空样本或重复污染则保守回落。 |
-| `return_route` | `experiment` text, `arm` text, `route` text, `enabled` flag | 在已通过保护的实验组内签发可用路由，否则返回原退货入口。 |
+| `health_rules` | `experiment` text, `scope` text, `policy` text, `updated` instant, `minimum` integer, `threshold` decimal, `kill` flag | 同一实验挂总部（`headquarters`）和门店（`store`）两份健康规则，按从严或最新策略形成唯一健康结论；触发时下一入口回落稳定入口。 |
+| `return_route` | `experiment` text, `arm` text, `route` text, `enabled` flag | 在已通过健康规则保护的实验组内签发可用路由，否则返回原退货入口。 |
+
+## 总部/门店双健康规则
+
+每个实验在 `health_rules` 内最多有一条 `headquarters` 规则和一条 `store` 规则。`scope` 仅允许这两个取值，`policy` 仅允许 `strict`（从严）或 `latest`（最新）；同 scope 重复或同一实验两条规则策略不一致都视为配置冲突，保守回落，结论分别记为 `duplicate_scope_rule`、`policy_conflict`。
+
+- **从严 `strict`**：任一在效规则给出非健康结论即回落稳定入口，宁可少放样本也要保护稳定入口。多条同时触发时按结论严重度（行政暂停/配置冲突 > 曝光污染 > 流量失衡 > 样本不足）确定首要触发规则，并列时总部优先、再按规则 id，结论与被采用规则可重复。
+- **最新 `latest`**：只采用 `updated` 最新的规则裁决，旧规则不会长期压住流量；`updated` 并列时总部先于门店，再按 id 兜底。被最新规则放行即放行，旧规则的触发结论仍记录在证据中但不拦流量；最新规则自身触发则回落。
+
+单条规则的健康判定复用二项方差标准化偏差：`kill=true` 或 `threshold<=0` 为 `administratively_paused`；样本未达 `minimum` 为 `insufficient_exposures`；曝光重复污染为 `polluted_exposures`；偏差超过 `threshold` 为 `traffic_imbalance`，否则 `healthy`。实验在观察时刻没有任何在效规则时结论为 `rule_missing`，同样保守回落。
 
 ## 输出
 
 `status=served` 表示已完成裁决。业务空集仍返回一份回执。`result.items` 为按业务顺序选出的对象，`result.reasons` 逐项说明排除或降级。缺失生效版本时返回 `unavailable`，写入遇到过期的 `expected` 返回 HTTP 409。
+
+`return_route` 的回执在 `result.health` 给出每个实验的最终健康结论，在 `result.health_evidence` 保留每条在效规则的完整依据（规则 id、scope、policy、updated、minimum、threshold、kill、各自 verdict 与 signal、`adopted` 标记），并在 `result.adopted_rule` 记录实际采用的规则 id。回落时 `result.entry` 为 `standard-return` 且 `experiment` 为空。裁决只依赖来源版本快照与请求的 `at`，重复执行得到相同放行/回落结论；之后发布、撤销或重启只影响新观察时刻的裁决，已写入 `decisions` 的回执按标识原样回查，不被改写。
 
 样例中混入缺字段、空区间和同 ID 上下游冲突。查询使用干净的有效行，隔离内容可通过来源历史回查。

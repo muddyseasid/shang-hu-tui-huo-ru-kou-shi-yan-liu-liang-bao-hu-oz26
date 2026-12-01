@@ -4,7 +4,7 @@ from .audit import browse, review
 from .contracts import key_of, live, normalize_record
 from .decision import evaluate
 
-UPSTREAM = ('imbalance_breaker',)
+UPSTREAM = ('health_rules',)
 
 
 def materialize(baseline, rows, *, allow_remove):
